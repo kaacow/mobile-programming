@@ -4,21 +4,21 @@ class Part1 {
      * Expected result for input `"John"` is `"Hello, John!"`
      */
     fun sayHello(name: String): String {
-        TODO("Not implemented")
+        return "Hello, $name!"
     }
 
     /**
      * Expected result for input `(from = 2, to = 8, withStep = 2)` is `"2,4,6,8"`
      */
     fun printInRange(from: Int, to: Int, withStep: Int): String {
-        TODO("Not implemented")
+        return (from..to step withStep).joinToString(",")
     }
 
     /**
      * Expected result for input `Ghost("Casper", isVisible = false)` is `False`
      */
     fun isVisible(ghost: Ghost?): Boolean {
-        TODO("Not implemented")
+        return ghost?.isVisible ?: false
     }
 }
 

@@ -6,7 +6,17 @@
 class Part4<T : Number>(private var value: Double) {
 
     fun applyOperation(operator: Operator<T>) {
-        TODO("Not implemented")
+        when (operator) {
+            is Operator.Add -> value += operator.value.toDouble()
+            is Operator.Subtract -> value -= operator.value.toDouble()
+            is Operator.Multiply -> value *= operator.with.toDouble()
+            is Operator.Divide -> {
+                if (operator.by.toDouble() == 0.0) {
+                    throw ArithmeticException("cannot divide by zero.")
+                }
+                value /= operator.by.toDouble()
+            }
+        }
     }
 
     fun getCurrentValue(): Double {
