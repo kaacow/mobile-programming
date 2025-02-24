@@ -11,14 +11,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var incrementBtn: Button
-    private lateinit var counterText: TextView
-    private lateinit var searchInput: EditText
-    private lateinit var countryListView: ListView
+    private lateinit var increaseButton: Button
+    private lateinit var clickCountText: TextView
+    private lateinit var searchBox: EditText
+    private lateinit var listView: ListView
 
     private val viewModel = MainViewModel()
 
@@ -35,30 +39,37 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        incrementBtn = findViewById(R.id.incrementBtn)
-        counterText = findViewById(R.id.counterText)
-        searchInput = findViewById(R.id.searchInput)
-        countryListView = findViewById(R.id.countryList)
+        increaseButton = findViewById(R.id.incrementBtn)
+        clickCountText = findViewById(R.id.counterText)
+        searchBox = findViewById(R.id.searchInput)
+        listView = findViewById(R.id.countryList)
 
-        incrementBtn.setOnClickListener {
-            // TODO: throttle the click events (do not count clicks faster than 1 click per second)
-            viewModel.incrementClickCounter()
-
-            // TODO: observe value changes from view model in observable way
-            counterText.text = "Clicks: ${viewModel.getClickCounter()}"
+        increaseButton.setOnClickListener {
+            viewModel.increaseCounter()
         }
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.counterFlow.collect {
+                    clickCountText.text = "Clicks: $it"
+                }
+            }
+        }
 
         val adapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1)
-        countryListView.adapter = adapter
+        listView.adapter = adapter
 
-        searchInput.addTextChangedListener {
-            // TODO: debounce the search input (do not search for countries faster than 1 search per second)
-            val countries = viewModel.searchCountry(it.toString())
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.filteredResults.collect {
+                    adapter.clear()
+                    adapter.addAll(it)
+                }
+            }
+        }
 
-            // TODO: update the list view with the search results in an observable way
-            adapter.clear()
-            adapter.addAll(countries)
+        searchBox.addTextChangedListener {
+            viewModel.filterCountries(it.toString())
         }
     }
 }
