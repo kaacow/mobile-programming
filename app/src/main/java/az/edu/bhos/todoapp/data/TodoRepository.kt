@@ -1,8 +1,12 @@
 package az.edu.bhos.todoapp.data
 
+import az.edu.bhos.todoapp.data.dto.TodoLocalDto
 import az.edu.bhos.todoapp.entities.TodoEntity
+import az.edu.bhos.todoapp.tools.toEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 interface TodoRepository {
     suspend fun saveTodo(data: TodoEntity)
@@ -10,17 +14,23 @@ interface TodoRepository {
 }
 
 class TodoRepositoryImpl(
-    private val localData: TodoLocalData,
+    private val localData: TodoLocalData
 ) : TodoRepository {
 
     override suspend fun saveTodo(data: TodoEntity) {
-        // TODO: Implement this method
+        localData.save(
+            TodoLocalDto(
+                id = data.id,
+                title = data.title,
+                completed = data.completed,
+                weekday = data.weekday,
+            )
+        )
     }
 
     override fun observeTodoEntries(weekday: String?): Flow<List<TodoEntity>> {
-        // TODO: Implement this method
-        // TODO: filter todos by weekday
-        // TODO: if weekday is null, return all todos
-        return flowOf(emptyList())
+        return localData.observeItems()
+            .map { dtos -> dtos.filter { it.weekday == weekday }.map { it.toEntity() } }
     }
+
 }

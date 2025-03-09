@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.flowOf
 
 interface TodoLocalData {
     fun observeItems(): Flow<List<TodoLocalDto>>
-    suspend fun save(data: List<TodoLocalDto>)
+    suspend fun save(data: TodoLocalDto)
 }
 
 class TodoLocalDataImpl(
@@ -14,14 +14,10 @@ class TodoLocalDataImpl(
 ) : TodoLocalData {
 
     override fun observeItems(): Flow<List<TodoLocalDto>> {
-        // TODO: implement this method
-        // TODO: return the items by `weekday` order (Monday, Tue, Wed..)
-        return flowOf(emptyList())
+        return todoDao.observeItems()
     }
 
-    override suspend fun save(data: List<TodoLocalDto>) {
-        // TODO: implement this method
-        // TODO: make sure your insert query uses replace strategy to avoid duplicates
+    override suspend fun save(data: TodoLocalDto) {
+        todoDao.save(data)
     }
-
 }

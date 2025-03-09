@@ -45,9 +45,7 @@ class MainActivity : AppCompatActivity() {
         viewModel.select(null) // no weekday selected
 
         adapter = TodoListAdapter(
-            onAdd = {
-                // TODO: add new todo
-            },
+            onAdd = viewModel::add,
             onToggleComplete = {
                 // no action for now
             },
@@ -120,7 +118,6 @@ class TodoListAdapter(
                 editText = itemView.findViewById(R.id.editText)
 
                 editText.onDone {
-                    // TODO: HINT: todo add method starts from here
                     onAdd(editText.text.toString())
                     editText.setText("")
                 }
