@@ -4,6 +4,7 @@ import az.edu.bhos.todoapp.data.dto.TodoRemoteDto
 
 interface TodoRemoteData {
     suspend fun getTodos(): List<TodoRemoteDto>
+    suspend fun addTodo(todo: TodoRemoteDto): TodoRemoteDto
 }
 
 class TodoRemoteDataImpl(
@@ -11,7 +12,10 @@ class TodoRemoteDataImpl(
 ) : TodoRemoteData {
 
     override suspend fun getTodos(): List<TodoRemoteDto> {
-        // TODO: Implement the API
-        return emptyList()
+        return api.getTodos()
+    }
+
+    override suspend fun addTodo(todo: TodoRemoteDto): TodoRemoteDto {
+        return api.addTodo(todo)
     }
 }

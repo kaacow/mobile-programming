@@ -1,14 +1,14 @@
 package az.edu.bhos.todoapp.data.remote
 
-interface TodoAPI {
-    // TODO: Implement the API
-    // endpoint: GET https://6607bbf2a2a5dd477b1355dd.mockapi.io/todos
+import az.edu.bhos.todoapp.data.dto.TodoRemoteDto
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
 
-    // endpoint: POST https://6607bbf2a2a5dd477b1355dd.mockapi.io/todos
-    // body: {
-    //    "createdAt": "2025-03-10T21:15:24.185Z",
-    //    "title": "Karim test",
-    //    "weekday": "Saturday",
-    //    "completed": false
-    //}
+interface TodoAPI {
+    @GET("notes")
+    suspend fun getTodos(): List<TodoRemoteDto>
+
+    @POST("notes")
+    suspend fun addTodo(@Body todo: TodoRemoteDto): TodoRemoteDto
 }

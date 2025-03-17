@@ -8,27 +8,22 @@ import androidx.lifecycle.viewModelScope
 import az.edu.bhos.todoapp.data.DataResolver
 import az.edu.bhos.todoapp.data.TodoRepository
 import az.edu.bhos.todoapp.entities.TodoEntity
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.util.Date
+import java.util.UUID
 
 class MainViewModel : ViewModel() {
 
     private lateinit var todoRepo: TodoRepository
 
-    private val _selectedWeekday: MutableLiveData<String?> =
-        MutableLiveData(null)
-
-    val selectedWeekday: LiveData<String?>
-        get() = _selectedWeekday
+    private val _selectedWeekday: MutableLiveData<String?> = MutableLiveData(null)
+    val selectedWeekday: LiveData<String?> get() = _selectedWeekday
 
     private val _todos: MutableLiveData<List<TodoEntity>> = MutableLiveData(emptyList())
-    val todos: LiveData<List<TodoEntity>>
-        get() = _todos
+    val todos: LiveData<List<TodoEntity>> get() = _todos
 
-    init {
+    fun setup(context: Context) {
+        this.todoRepo = DataResolver.getTodoRepository()
         getTodos()
     }
 
@@ -39,17 +34,29 @@ class MainViewModel : ViewModel() {
 
     private fun getTodos() {
         viewModelScope.launch {
-            val todos = todoRepo.getTodos()
-            _todos.postValue(todos)
+            val allTodos = todoRepo.getTodos()
+            val filteredTodos = if (_selectedWeekday.value.isNullOrEmpty()) {
+                allTodos
+            } else {
+                allTodos.filter { it.weekday == _selectedWeekday.value }
+            }
+            _todos.postValue(filteredTodos)
         }
     }
 
     fun add(title: String) {
-        // TODO: Implement this
-        // TODO: do not save if title or weekday is empty
-    }
+        if (title.isBlank() || _selectedWeekday.value.isNullOrEmpty()) return
 
-    fun setup(context: Context) {
-        this.todoRepo = DataResolver.getTodoRepository(context)
+        viewModelScope.launch {
+            val newTodo = TodoEntity(
+                id = UUID.randomUUID().toString(),
+                title = title,
+                completed = false,
+                weekday = _selectedWeekday.value!!,
+                date = Date()
+            )
+            todoRepo.saveTodo(newTodo)
+            getTodos()
+        }
     }
 }

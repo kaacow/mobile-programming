@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     implementation(libs.retrofit)
+    implementation(libs.converter.gson)
     implementation(libs.retrofit.serialization)
     implementation(libs.serialization.json)
     implementation(platform(libs.okhttp.bom))

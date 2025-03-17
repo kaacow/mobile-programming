@@ -1,42 +1,35 @@
 package az.edu.bhos.todoapp.data
 
 import android.content.Context
-import androidx.room.Room
-import az.edu.bhos.todoapp.data.local.AppDatabase
-import az.edu.bhos.todoapp.data.local.TodoDao
 import az.edu.bhos.todoapp.data.local.TodoLocalData
 import az.edu.bhos.todoapp.data.local.TodoLocalDataImpl
 import az.edu.bhos.todoapp.data.remote.TodoAPI
+import az.edu.bhos.todoapp.data.remote.TodoRemoteData
+import az.edu.bhos.todoapp.data.remote.TodoRemoteDataImpl
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 object DataResolver {
 
-    private var todoLocalDataInstance: TodoLocalData? = null
+    private var todoRemoteDataInstance: TodoRemoteData? = null
 
-    private fun getDatabase(context: Context): AppDatabase {
-        return Room.databaseBuilder(
-            context,
-            AppDatabase::class.java, "app-database"
-        ).build()
+    private fun createTodoAPI(): TodoAPI {
+        return Retrofit.Builder()
+            .baseUrl("https://67d875c200348dd3e2a7842e.mockapi.io/api/v1/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(TodoAPI::class.java)
     }
 
-    private fun getTodoDao(context: Context): TodoDao {
-        return getDatabase(context).todoDao()
+    private fun getOrCreateTodoRemoteDataSource(): TodoRemoteData {
+        if (todoRemoteDataInstance == null) {
+            val api = createTodoAPI()
+            todoRemoteDataInstance = TodoRemoteDataImpl(api)
+        }
+        return todoRemoteDataInstance!!
     }
 
-    private fun createTodoLocalDataSource(context: Context): TodoLocalData {
-        return TodoLocalDataImpl(getTodoDao(context))
+    fun getTodoRepository(): TodoRepository {
+        return TodoRepositoryImpl(getOrCreateTodoRemoteDataSource())
     }
-
-    private fun getOrCreateTodoLocalDataSource(context: Context): TodoLocalData {
-        todoLocalDataInstance = todoLocalDataInstance ?: createTodoLocalDataSource(context)
-        return todoLocalDataInstance!!
-    }
-
-    fun getTodoRepository(context: Context): TodoRepository {
-        return TodoRepositoryImpl(getOrCreateTodoLocalDataSource(context))
-    }
-
-    // TODO: resolve TODO API
-
-    // TODO: resolve Todo remote data
 }

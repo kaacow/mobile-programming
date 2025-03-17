@@ -12,11 +12,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import az.edu.bhos.todoapp.R
 import az.edu.bhos.todoapp.entities.TodoEntity
 import az.edu.bhos.todoapp.tools.onDone
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -34,6 +36,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -41,18 +44,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         viewModel.setup(this)
-
-        viewModel.select(null) // no weekday selected
+        viewModel.select(null)
 
         adapter = TodoListAdapter(
-            onAdd = {
-                // TODO: add new todo
+            onAdd = { title ->
+                lifecycleScope.launch {
+                    viewModel.add(title)
+                }
             },
             onToggleComplete = {
-                // no action for now
+
             },
             onDelete = {
-                // no action for now
+
             }
         )
 
@@ -114,15 +118,15 @@ class TodoListAdapter(
 
     sealed class TodoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         class New(itemView: View, onAdd: (String) -> Unit) : TodoViewHolder(itemView) {
-            private val editText: EditText
+            private val editText: EditText = itemView.findViewById(R.id.editText)
 
             init {
-                editText = itemView.findViewById(R.id.editText)
-
                 editText.onDone {
-                    // TODO: HINT: todo add method starts from here
-                    onAdd(editText.text.toString())
-                    editText.setText("")
+                    val title = editText.text.toString().trim()
+                    if (title.isNotEmpty()) {
+                        onAdd(title)
+                        editText.setText("")
+                    }
                 }
             }
         }
@@ -172,9 +176,7 @@ class TodoListAdapter(
             TodoListItemType.NEW -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.list_item_todo_new, parent, false)
-                TodoViewHolder.New(itemView) {
-                    onAdd(it)
-                }
+                TodoViewHolder.New(itemView) { onAdd(it) }
             }
 
             TodoListItemType.EXISTING -> {
@@ -182,12 +184,8 @@ class TodoListAdapter(
                     .inflate(R.layout.list_item_todo_entry, parent, false)
                 TodoViewHolder.Existing(
                     itemView,
-                    onToggleComplete = {
-                        onToggleComplete(it)
-                    },
-                    onDelete = {
-                        onDelete(it)
-                    }
+                    onToggleComplete = { onToggleComplete(it) },
+                    onDelete = { onDelete(it) }
                 )
             }
         }
@@ -199,12 +197,8 @@ class TodoListAdapter(
 
     override fun onBindViewHolder(holder: TodoViewHolder, position: Int) {
         when (holder) {
-            is TodoViewHolder.New -> {
-            }
-
-            is TodoViewHolder.Existing -> {
-                holder.bind(data[position])
-            }
+            is TodoViewHolder.New -> {}
+            is TodoViewHolder.Existing -> holder.bind(data[position])
         }
     }
 
