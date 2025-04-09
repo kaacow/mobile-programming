@@ -3,10 +3,10 @@
 -Add the proguard lines you have added to fix the issue
 
 ## Obfuscated codes (Apk analyzer)
-
+![img1](https://github.com/user-attachments/assets/a2845e6c-6cee-47a0-9f27-5621c79d4a5d)
 
 ## Deobfuscated codes after loading mapping files  (Apk analyzer)
-
+![img2](https://github.com/user-attachments/assets/93411077-7d0e-49b6-b811-b0c31595daa1)
 
 # Added ProGuard Rules
 ## For Retrofit
