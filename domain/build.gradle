@@ -1,0 +1,17 @@
+plugins {
+    id 'kotlin'
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    // Coroutines
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutineVersion}"
+
+    //DI
+    implementation "io.insert-koin:koin-core:$koinVersion"
+
+    testImplementation "junit:junit:${jUnitVersion}"
+}

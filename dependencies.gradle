@@ -1,0 +1,15 @@
+ext {
+    androidMinSdk = 21
+    androidCompileSdk = 35
+    androidTargetSdk = 35
+    androidBuildTools = '34.0.0'
+    kotlinVersion = "2.1.10"
+    koinVersion = "4.0.2"
+    roomVersion = '2.6.1'
+    navigationVersion = "2.8.7"
+    coroutineVersion = "1.10.1"
+    lifecycleVersion = "2.8.7"
+    jUnitVersion = "4.13.2"
+    kspVersion = "2.1.10-1.0.30"
+    timberVersion = "5.0.1"
+}
