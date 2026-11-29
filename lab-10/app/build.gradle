@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    compileSdk androidCompileSdk
+
+    defaultConfig {
+        applicationId "az.pashabank.starter"
+        testApplicationId "az.pashabank.starter.test"
+        minSdk androidMinSdk
+        targetSdk androidTargetSdk
+
+        versionCode 1
+        versionName "v0.0.1"
+        testInstrumentationRunner "az.pashabank.starter.test.runner.CustomCucumberAndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            keyAlias 'bhos'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+            storeFile file('keystore.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix '-debug'
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            // TODO: Enable minify and shrinkResources when ready
+            minifyEnabled true
+            shrinkResources true
+
+            signingConfig signingConfigs.release
+
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            testProguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguardTest-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+    namespace 'az.pashabank.starter'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+}
+
+dependencies {
+    implementation project(":data")
+    implementation project(":domain")
+    implementation project(":presentation")
+
+    //DI
+    implementation "io.insert-koin:koin-android:${koinVersion}"
+
+    // Logger
+    implementation  "com.jakewharton.timber:timber:${timberVersion}"
+
+    // Test
+    testImplementation "junit:junit:${jUnitVersion}"
+}
